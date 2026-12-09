@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id"><head><meta charset="UTF-8"><title>Overlay Effect</title>
+<style>html,body{margin:0;overflow:hidden;background:transparent}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas><script>
+const q = new URLSearchParams(location.search), fx = q.get('fx') || 'emas';
+const n = Math.min(200, Math.max(10, +q.get('n') || 60));
+const x = c.getContext('2d'), R = (a, b) => a + Math.random() * (b - a);
+let W, H, parts = [], next = 0;
+const size = () => { W = c.width = innerWidth; H = c.height = innerHeight };
+size(); addEventListener('resize', () => { size(); init() });
+function drop(any) {
+  const up = fx === 'emas' || fx === 'hati';
+  return { x: R(0, W), y: any ? R(0, H) : up ? H + 20 : -20, vx: R(-.4, .4),
+    vy: (up ? -1 : 1) * (fx === 'konfeti' ? R(2, 4) : R(.6, 1.8)), s: fx === 'hati' ? R(16, 34) : R(3, 8), a: R(0, 6),
+    col: fx === 'konfeti' ? `hsl(${R(0, 360)},90%,60%)` : fx === 'salju' ? '#fff' : fx === 'hati' ? '#ff4d79' : '#FDE68A' };
+}
+function burst() {
+  const bx = R(W * .15, W * .85), by = R(H * .15, H * .6), col = fx === 'percik' ? '#F5B800' : `hsl(${R(0, 360)},95%,65%)`;
+  for (let i = 0; i < n; i++) { const a = R(0, 6.28), v = R(1, 6); parts.push({ x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: R(2, 4), a: 0, col, life: 1 }) }
+}
+const isBurst = fx === 'kembang' || fx === 'percik';
+function init() { parts = isBurst || fx === 'cahaya' ? [] : Array.from({ length: n }, () => drop(true)) }
+function frame(t) {
+  x.clearRect(0, 0, W, H);
+  if (fx === 'cahaya') {
+    [[.5 + .45 * Math.sin(t / 2600), 0], [.5 + .45 * Math.cos(t / 3400), 1]].forEach(([px, py]) => {
+      const r = Math.max(W, H) * .5, g = x.createRadialGradient(px * W, py * H, 0, px * W, py * H, r);
+      g.addColorStop(0, `rgba(245,184,0,${n / 300})`); g.addColorStop(1, 'rgba(245,184,0,0)');
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+    });
+  }
+  if (isBurst && t > next) { burst(); next = t + (fx === 'percik' ? 500 : 1100) }
+  parts.forEach((p, i) => {
+    p.x += p.vx; p.y += p.vy; p.a += .05;
+    if (isBurst) { p.vy += .05; p.life -= .015 }
+    else if (p.y < -40 || p.y > H + 40) parts[i] = p = drop(false);
+    x.globalAlpha = isBurst ? Math.max(0, p.life) : .9; x.fillStyle = p.col;
+    if (fx === 'hati') { x.font = p.s + 'px sans-serif'; x.fillText('♥', p.x + Math.sin(p.a) * 12, p.y) }
+    else if (fx === 'konfeti') { x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillRect(-p.s, -p.s / 2, p.s * 2, p.s); x.restore() }
+    else { x.beginPath(); x.arc(p.x, p.y, p.s / (isBurst ? 1 : 2), 0, 7); x.fill() }
+  });
+  if (isBurst) parts = parts.filter(p => p.life > 0);
+  x.globalAlpha = 1; requestAnimationFrame(frame);
+}
+init(); requestAnimationFrame(frame);
+</script></body></html>

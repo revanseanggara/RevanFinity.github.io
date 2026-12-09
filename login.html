@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id" translate="no">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — RevanFinity</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth">
+<form id="f" class="panel">
+  <div class="logo"><i>R</i><b>RevanFinity</b></div>
+  <h1 id="judul">Masuk</h1>
+  <label>Username<input id="u" required minlength="3" autocomplete="username"></label>
+  <label>Password<input id="p" type="password" required minlength="6" autocomplete="current-password"></label>
+  <label class="row"><span>Tampilkan password</span><input type="checkbox" onchange="p.type=this.checked?'text':'password'"></label>
+  <button class="go">Masuk</button>
+  <button type="button" id="mode">Belum punya akun? Daftar</button>
+  <a href="index.html">Lanjut sebagai tamu</a>
+  <small>Mode demo: belum ada server, jadi password tidak diperiksa dan tidak disimpan.</small>
+</form>
+<script>
+try { if (localStorage.getItem('rf_theme') === 'light') document.documentElement.classList.add('light') } catch (e) {}
+let daftar = false;
+mode.onclick = () => {
+  daftar = !daftar;
+  judul.textContent = f.querySelector('.go').textContent = daftar ? 'Daftar' : 'Masuk';
+  mode.textContent = daftar ? 'Sudah punya akun? Masuk' : 'Belum punya akun? Daftar';
+};
+f.onsubmit = e => {
+  e.preventDefault();
+  try { localStorage.setItem('rf_user', JSON.stringify(u.value.trim())) } catch (e) {}
+  location.href = 'index.html';
+};
+</script>
+</body>
+</html>

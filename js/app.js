@@ -43,14 +43,13 @@ const MENU = [
     ['websocket', 'WebSocket API', 'network'],
     ['api-lokal', 'API Lokal Desktop', 'plug', 'new']
   ]},
-  { g: 'Tautan', i: [
-    ['profil', 'Profil', 'user'],
+  { g: 'Akun', hide: true, i: [
+    ['profil', 'Profil Saya', 'user'],
     ['pengaturan', 'Pengaturan', 'settings'],
-    ['support', 'Support', 'headphones'],
-    ['download', 'Download Aplikasi', 'download'],
-    ['ketentuan', 'Ketentuan Layanan', 'book'],
-    ['privasi', 'Kebijakan Privasi', 'book'],
-    ['tentang', 'Tentang', 'info']
+    ['support', 'Support', 'headphones']
+  ]},
+  { g: 'Effect', i: [
+    ['effect', 'Effect', 'sparkles', 'new']
   ]}
 ];
 const FLAT = MENU.flatMap(g => g.i.map(x => ({ id: x[0], t: x[1], ic: x[2], b: x[3], lock: x[4], g: g.g })));
@@ -82,6 +81,44 @@ function initFx() {
   });
 }
 function openSb(on) { $('#sb').classList.toggle('on', on); $('#ov').classList.toggle('on', on) }
+const mobile = matchMedia('(max-width:860px)');
+const isOpen = () => mobile.matches ? $('#sb').classList.contains('on') : !$('#app').classList.contains('hide');
+function syncSb() {
+  const open = isOpen();
+  $('#sb').inert = !open;
+  const b = $('#mb');
+  if (!b) return;
+  b.setAttribute('aria-expanded', open);
+  b.title = (open ? 'Tutup fitur' : 'Buka fitur') + ' (Ctrl+B)';
+  b.innerHTML = `<i data-lucide="${open ? 'panel-left-close' : 'panel-left-open'}"></i>`;
+  icons();
+}
+function showSb(open) {
+  if (mobile.matches) return openSb(open), syncSb();
+  $('#app').classList.toggle('hide', !open);
+  try { localStorage.setItem('rf_sb', open ? '1' : '0') } catch (e) {}
+  syncSb();
+}
+function initSb() {
+  try { if (localStorage.getItem('rf_sb') === '0') $('#app').classList.add('hide') } catch (e) {}
+  addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); showSb(!isOpen()) }
+    else if (e.key === 'Escape' && mobile.matches) showSb(false);
+  });
+  // Geser: ke kiri menutup, dari tepi kiri ke kanan membuka
+  let x = null, y = 0;
+  addEventListener('touchstart', e => { x = e.touches[0].clientX; y = e.touches[0].clientY }, { passive: true });
+  addEventListener('touchend', e => {
+    if (x === null) return;
+    const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0 && isOpen()) showSb(false);
+      else if (dx > 0 && x < 40) showSb(true);
+    }
+    x = null;
+  }, { passive: true });
+  mobile.addEventListener('change', () => { openSb(false); syncSb() });
+}
 function setTheme() {
   const light = document.documentElement.classList.toggle('light');
   try { localStorage.setItem('rf_theme', light ? 'light' : 'dark') } catch (e) {}
@@ -90,10 +127,8 @@ function setTheme() {
 function renderSb() {
   $('#sb').innerHTML =
     `<div class="logo"><i>R</i><b>RevanFinity</b></div>
-     <div class="pr"><span><i data-lucide="layers"></i>PRESET</span>
-       <button class="ib s" onclick="toast('Pengaturan preset akan dibuat nanti')"><i data-lucide="settings"></i></button></div>
-     <select class="sel"><option>default</option></select>` +
-    MENU.map(g => `<div class="gl">${g.g}</div>` + FLAT.filter(x => x.g === g.g).map(x =>
+     ${presetUI()}` +
+    MENU.filter(g => !g.hide).map(g => `<div class="gl">${g.g}</div>` + FLAT.filter(x => x.g === g.g).map(x =>
       `<button class="nv" data-id="${x.id}" style="--d:${FLAT.indexOf(x)*28}ms" onclick="go('${x.id}')"><i data-lucide="${x.ic}"></i>
         <span class="tx">${esc(x.t)}</span>
         ${x.id === 'dashboard' ? '<i data-lucide="star" style="width:15px;height:15px;color:var(--mu)"></i>' : ''}
@@ -106,12 +141,15 @@ function markActive() {
 }
 function renderHd() {
   const it = FLAT.find(x => x.id === page);
-  $('#hd').innerHTML = `<button class="ib" id="mb" onclick="openSb(true)"><i data-lucide="menu"></i></button>
-    <h1>${esc(it.t)}</h1><button class="ib" onclick="setTheme()" title="Tema"><i data-lucide="sun-moon"></i></button>`;
+  $('#hd').innerHTML = `<button class="ib" id="mb" onclick="showSb(!isOpen())"><i data-lucide="menu"></i></button>
+    <h1>${esc(it.t)}</h1>${tools()}<button class="ib" onclick="setTheme()" title="Tema"><i data-lucide="sun-moon"></i></button>`;
+  syncSb();
   icons();
 }
 function renderView() {
   const it = FLAT.find(x => x.id === page);
+  if (page === 'profil') { $('#view').innerHTML = profilPage(); icons(); return }
+  if (page === 'effect') { $('#view').innerHTML = effectPage(); return }
   $('#view').innerHTML = `<div class="pg"><div class="crumb">${esc(it.g)}</div><h2>${esc(it.t)}</h2></div>
     <div class="card"><i data-lucide="${it.ic}"></i><h3>Halaman isian segera hadir</h3>
     <p>Fitur “${esc(it.t)}” sudah terdaftar di menu. Isi halamannya akan dibuat di tahap berikutnya.</p></div>`;
@@ -126,7 +164,8 @@ function go(id) {
   try { if (localStorage.getItem('rf_theme') === 'light') document.documentElement.classList.add('light') } catch (e) {}
   const h = location.hash.slice(1);
   const f = FLAT.find(x => x.id === h && !x.lock); if (f) page = f.id;
-  $('#ov').onclick = () => openSb(false);
+  $('#ov').onclick = () => showSb(false);
+  initSb();
   initFx();
   renderSb(); renderHd(); renderView();
   window.addEventListener('hashchange', () => { const x = location.hash.slice(1); if (x !== page) go(x) });

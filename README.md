@@ -1,6 +1,6 @@
 # RevanFinity — Tools Streaming
 
-Kerangka dashboard dengan layar awal berjudul per grup dan halaman fitur layar penuh (34 fitur dalam 6 grup). Isi halaman tiap fitur masih placeholder dan akan dibuat bertahap.
+Kerangka dashboard dengan menu sidebar lengkap (menu fitur lengkap). Isi halaman tiap fitur masih placeholder dan akan dibuat bertahap.
 
 ## Cara menjalankan
 
@@ -29,7 +29,7 @@ revanfinity-app/
 | Advanced | Application Logs, WebSocket API, API Lokal Desktop |
 | Tautan | Profil, Pengaturan, Support, Download Aplikasi, Ketentuan Layanan, Kebijakan Privasi, Tentang |
 
-Item bertanda 🔒 menampilkan pesan "terkunci" saat diklik. Badge **Baru** dan **Update** tampil di dalam tombol fitur.
+Item bertanda 🔒 menampilkan pesan "terkunci" saat diklik. Badge **Baru** dan **Update** ditampilkan di sebelah label menu.
 
 ## Menambah atau mengubah menu
 
@@ -57,10 +57,33 @@ Tema default sekarang emas/kuning di atas latar hitam hangat (mode terang juga t
 
 Animasi yang ada: partikel emas melayang dan cahaya latar bergerak, cahaya yang mengikuti kursor, menu muncul bertahap, garis penanda dan ikon bergerak saat hover, efek riak saat klik, logo berkilau, judul bergradasi, border kartu berputar, badge berdenyut, serta toast dan transisi halaman. Semua otomatis nonaktif bagi pengguna dengan pengaturan "reduced motion".
 
-## Tata letak
+## Buka-tutup panel fitur
 
-- **Layar awal "Semua Fitur"**: panel rapi dengan judul tiap grup (Selamat Datang, Setup, Tools, Overlays, Advanced, Tautan) di kiri dan fitur-fiturnya berjejer di kanan.
-- **Klik fitur** (misalnya Dashboard) dan halamannya terbuka **layar penuh**, menempel tepi ke tepi di bawah header, dengan bilah judul (tombol "Semua Fitur", ikon, grup, nama fitur, badge).
-- Saat halaman terbuka, tombol **Menu Fitur** di header membuka daftar fitur sebagai dropdown untuk pindah halaman tanpa kembali ke layar awal. Klik logo atau "Semua Fitur" untuk kembali.
-- **Pencarian cepat**: `Ctrl+K` (atau `/`), pilih dengan panah dan Enter, `Esc` untuk menutup.
-- **Preset** dan tombol tema ada di kanan header.
+Tombol di kiri header, atau Ctrl+B, menutup panel fitur ke kiri dan memunculkannya lagi. Di HP bisa digeser: ke kiri untuk menutup, dari tepi kiri ke kanan untuk membuka.
+
+## Tambahan
+
+- `login.html`: halaman login/daftar (demo, tanpa server, bukan pengaman).
+- `js/extra.js`: cari fitur, notifikasi, salin tautan, layar penuh, dan halaman Effect.
+
+## Effect untuk TikTok LIVE Studio
+
+1. Upload seluruh folder ke hosting https (Netlify, Vercel, atau GitHub Pages).
+2. Buka menu Effect dari alamat hosting, pilih effect, salin link.
+3. Di TikTok LIVE Studio: Add source > Link, tempel link, letakkan di atas sumber video.
+
+## Menu profil
+
+Setelah login, header menampilkan profil. Klik untuk membuka Profil, Saldo, Paket, Pengaturan, Support, dan Logout. Grup Tautan sudah dihapus dari sidebar.
+
+## Preset
+
+Ikon roda gigi di samping PRESET: tambah, ubah nama, duplikat, hapus, ekspor, impor, reset. Tiap preset menyimpan pilihan effect dan kepadatan (`js/preset.js`).
+
+## Asisten AI
+
+Tanpa server, asisten memakai jawaban bawaan (`js/ai.js`). Untuk AI sungguhan: deploy ke Vercel, tambahkan Environment Variable `ANTHROPIC_API_KEY`, lalu deploy ulang. Atur batas pemakaian di akun API karena endpoint ini terbuka untuk umum.
+
+## Perubahan header
+
+Tombol salin tautan dan Timer Live dihapus. Ditambah akun TikTok (username dicatat manual di browser) dan bahasa ID/EN (`js/lang.js`).
