@@ -175,8 +175,24 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .dd{position:fixed;top:64px;right:12px;left:auto;width:min(260px,calc(100vw - 24px))}
 .mnu{min-width:0;width:min(264px,calc(100vw - 16px))}.sx{padding-top:44px}.g3{gap:14px}#pv{height:260px}.itx{font-size:24px}.fc2,.stp{padding:20px}
 .f1{left:0}.f2{right:0}.ft{flex-direction:column;align-items:flex-start}}
-@media(max-width:520px){.tl2>.ib:not(:last-child){display:none}.cn{padding:0 10px}.cts>*{flex:1;justify-content:center}.hl h1{letter-spacing:-.02em}.trust{gap:10px 18px}}
-@media(max-width:420px){.br b{display:none}}
 
 /* Profil TikTok di kiri Connect */
 @media(min-width:761px){.tt-akun summary{padding:3px 12px 3px 3px;gap:8px}.tt-akun summary span{display:inline;font-weight:600;font-size:13px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+
+/* ===== HP: semua tetap tampil, disusun ke bawah ===== */
+html{-webkit-text-size-adjust:100%}
+@media(max-width:760px){
+#hd{position:relative;padding-bottom:12px;gap:10px}
+.br b{display:inline!important}
+#tn{order:2;flex-basis:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:visible}
+#tn .nt{justify-content:center;border:1px solid var(--bd);padding:9px 6px;font-size:13px}
+.tl2{order:3;flex-basis:100%;flex-wrap:wrap;margin-left:0;gap:8px}
+#cari{display:block!important;order:-1;flex:1 1 100%;width:100%}
+.tl2 .ib,.tl2 .ib.x{display:grid!important}
+.lg span{display:inline!important}
+.pf{position:static}
+.pf summary span,.tt-akun summary span{display:inline!important;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:13px}
+.pf summary{padding:3px 10px 3px 3px;gap:6px}.pf summary>svg{display:inline}
+#hd .dd{position:absolute;top:calc(100% + 4px);left:12px;right:12px;width:auto}
+.cn{padding:0 12px}
+}
