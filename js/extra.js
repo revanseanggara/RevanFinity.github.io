@@ -33,9 +33,9 @@ function tools() {
     <datalist id="daftar">${FLAT.filter(x => !x.lock).map(x => `<option value="${esc(x.t)}">`).join('')}</datalist>
     <button class="ib" onclick="toast('Belum ada notifikasi baru')" title="Notifikasi"><i data-lucide="bell"></i></button>
     <button class="ib x" onclick="penuh()" title="Layar penuh"><i data-lucide="maximize"></i></button>
-    ${menuTikTok()}
     <select class="bhs" aria-label="Bahasa / Language" onchange="gantiBahasa(this.value)"><option value="id">ID</option><option value="en" ${bahasa === 'en' ? 'selected' : ''}>EN</option></select>
-    ${u ? menuProfil(u) : `<a class="lg" href="login.html"><i data-lucide="log-in"></i><span>Login</span></a>`}`;
+    ${u ? menuProfil(u) : `<a class="lg" href="login.html"><i data-lucide="log-in"></i><span>Login</span></a>`}
+    ${menuTikTok()}`;
 }
 const inisial = u => esc(u.charAt(0).toUpperCase());
 function menuProfil(u) {

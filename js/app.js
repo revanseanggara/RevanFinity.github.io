@@ -1,6 +1,7 @@
 /* Format item: [id, label, ikon lucide, badge ('new'|'update'), terkunci(true)] */
 const MENU = [
   { g: 'Selamat Datang', i: [
+    ['home', 'Home', 'house'],
     ['dashboard', 'Dashboard', 'layout-dashboard'],
     ['tutorial', 'Tutorial Penggunaan', 'circle-play', 'new'],
     ['analytics', 'Analytics', 'trending-up'],
@@ -58,115 +59,98 @@ const BADGE = { new: 'Baru', update: 'Update' };
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const icons = () => window.lucide && lucide.createIcons();
-let page = 'dashboard';
+let page = 'home', WS = null, konek = 'off';
+const KL = { off: 'Connect', wait: 'Menghubungkan…', on: 'Terhubung' };
+const NAVG = [['Home', 'house', 'Selamat Datang'], ['Setup', 'sliders-horizontal', 'Setup'], ['Tools', 'wrench', 'Tools'], ['Overlays', 'layers', 'Overlays'], ['Advanced', 'terminal', 'Advanced'], ['Effect', 'sparkles', 'Effect']];
 
 function toast(m) {
   const el = document.createElement('div'); el.className = 'tt'; el.textContent = m;
   $('#toast').appendChild(el); setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300) }, 2600);
 }
-function initFx() {
-  const fx = document.createElement('div'); fx.id = 'fx';
-  for (let i = 0; i < 22; i++) {
-    const p = document.createElement('span'), z = 2 + Math.random() * 4;
-    p.style.cssText = `left:${Math.random() * 100}%;width:${z}px;height:${z}px;animation-duration:${9 + Math.random() * 12}s;animation-delay:${-Math.random() * 20}s`;
-    fx.appendChild(p);
-  }
-  document.body.prepend(fx);
-  addEventListener('pointermove', e => { const r = document.documentElement.style; r.setProperty('--mx', e.clientX + 'px'); r.setProperty('--my', e.clientY + 'px') }, { passive: true });
-  document.addEventListener('pointerdown', e => {
-    const b = e.target.closest('.nv,.ib'); if (!b) return;
-    const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height), s = document.createElement('span');
-    s.className = 'rp'; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
-    b.appendChild(s); setTimeout(() => s.remove(), 600);
-  });
+function setTheme() {
+  const d = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem('rf_theme', d ? 'dark' : 'light') } catch (e) {}
 }
-function openSb(on) { $('#sb').classList.toggle('on', on); $('#ov').classList.toggle('on', on) }
-const mobile = matchMedia('(max-width:860px)');
-const isOpen = () => mobile.matches ? $('#sb').classList.contains('on') : !$('#app').classList.contains('hide');
-function syncSb() {
-  const open = isOpen();
-  $('#sb').inert = !open;
-  const b = $('#mb');
-  if (!b) return;
-  b.setAttribute('aria-expanded', open);
-  b.title = (open ? 'Tutup fitur' : 'Buka fitur') + ' (Ctrl+B)';
-  b.innerHTML = `<i data-lucide="${open ? 'panel-left-close' : 'panel-left-open'}"></i>`;
+function renderSb() {} /* tidak ada panel kiri; preset ada di halaman Effect */
+
+/* Menu turun */
+function tutupMenu() { $('#mm').innerHTML = ''; document.querySelectorAll('.nt.open').forEach(b => b.classList.remove('open')) }
+function menu(i, e) {
+  e.stopPropagation();
+  const b = e.currentTarget, its = FLAT.filter(x => x.g === NAVG[i][2]);
+  if (its.length === 1) { tutupMenu(); return go(its[0].id) }
+  const was = b.classList.contains('open'); tutupMenu(); if (was) return;
+  b.classList.add('open'); const r = b.getBoundingClientRect();
+  $('#mm').innerHTML = `<div class="mnu" style="top:${r.bottom + 8}px;left:${Math.max(8, Math.min(r.left, innerWidth - 248))}px">${its.map(x =>
+    `<button class="mi${x.id === page ? ' on' : ''}" onclick="tutupMenu();go('${x.id}')"><i data-lucide="${x.ic}"></i><span>${esc(x.t)}</span>${x.b ? `<em class="nb ${x.b}">${x.b === 'new' ? 'NEW' : 'UPDATE'}</em>` : ''}${x.lock ? '<i data-lucide="lock" class="lk"></i>' : ''}</button>`).join('')}</div>`;
   icons();
 }
-function showSb(open) {
-  if (mobile.matches) return openSb(open), syncSb();
-  $('#app').classList.toggle('hide', !open);
-  try { localStorage.setItem('rf_sb', open ? '1' : '0') } catch (e) {}
-  syncSb();
-}
-function initSb() {
-  try { if (localStorage.getItem('rf_sb') === '0') $('#app').classList.add('hide') } catch (e) {}
-  addEventListener('keydown', e => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); showSb(!isOpen()) }
-    else if (e.key === 'Escape' && mobile.matches) showSb(false);
-  });
-  // Geser: ke kiri menutup, dari tepi kiri ke kanan membuka
-  let x = null, y = 0;
-  addEventListener('touchstart', e => { x = e.touches[0].clientX; y = e.touches[0].clientY }, { passive: true });
-  addEventListener('touchend', e => {
-    if (x === null) return;
-    const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
-      if (dx < 0 && isOpen()) showSb(false);
-      else if (dx > 0 && x < 40) showSb(true);
-    }
-    x = null;
-  }, { passive: true });
-  mobile.addEventListener('change', () => { openSb(false); syncSb() });
-}
-function setTheme() {
-  const light = document.documentElement.classList.toggle('light');
-  try { localStorage.setItem('rf_theme', light ? 'light' : 'dark') } catch (e) {}
-}
-
-function renderSb() {
-  $('#sb').innerHTML =
-    `<div class="logo"><i>R</i><b>RevanFinity</b></div>
-     ${presetUI()}` +
-    MENU.filter(g => !g.hide).map(g => `<div class="gl">${g.g}</div>` + FLAT.filter(x => x.g === g.g).map(x =>
-      `<button class="nv" data-id="${x.id}" style="--d:${FLAT.indexOf(x)*28}ms" onclick="go('${x.id}')"><i data-lucide="${x.ic}"></i>
-        <span class="tx">${esc(x.t)}</span>
-        ${x.id === 'dashboard' ? '<i data-lucide="star" style="width:15px;height:15px;color:var(--mu)"></i>' : ''}
-        ${x.b ? `<span class="bg ${x.b}">${BADGE[x.b]}</span>` : ''}
-        ${x.lock ? '<span class="lk"><i data-lucide="lock"></i></span>' : ''}</button>`).join('')).join('');
-  icons(); markActive();
-}
+addEventListener('click', tutupMenu);
+addEventListener('keydown', e => e.key === 'Escape' && tutupMenu());
+addEventListener('scroll', tutupMenu, { passive: true });
 function markActive() {
-  document.querySelectorAll('.nv').forEach(b => b.classList.toggle('on', b.dataset.id === page));
+  const cur = FLAT.find(x => x.id === page);
+  document.querySelectorAll('#tn .nt').forEach((b, i) => b.classList.toggle('on', !!cur && cur.g === NAVG[i][2]));
 }
 function renderHd() {
-  const it = FLAT.find(x => x.id === page);
-  $('#hd').innerHTML = `<button class="ib" id="mb" onclick="showSb(!isOpen())"><i data-lucide="menu"></i></button>
-    <h1>${esc(it.t)}</h1>${tools()}<button class="ib" onclick="setTheme()" title="Tema"><i data-lucide="sun-moon"></i></button>`;
-  syncSb();
-  icons();
+  $('#hd').innerHTML = `<button class="br" onclick="go('home')"><i>R</i><b>RevanFinity</b></button>
+    <nav id="tn">${NAVG.map(([t, ic, g], i) => `<button class="nt" onclick="menu(${i},event)"><i data-lucide="${ic}"></i>${t}${FLAT.filter(x => x.g === g).length > 1 ? '<i data-lucide="chevron-down" class="cv"></i>' : ''}</button>`).join('')}</nav>
+    <div class="tl2">${tools()}<button class="cn ${konek}" onclick="toggleConnect()" title="Connect TikTok LIVE"><span>${KL[konek]}</span></button><button class="ib" onclick="setTheme()" title="Tema"><i data-lucide="sun-moon"></i></button></div>`;
+  icons(); markActive();
 }
+
+/* Halaman Home */
+const FEAT = [['effect', 'Effect TikTok LIVE Studio', 'Partikel emas, konfeti, kembang api, salju, dan lainnya. Salin link, tempel di LIVE Studio.'], ['simulator', 'Simulator', 'Coba gift, like, dan komentar tanpa harus live dulu.'], ['winlose', 'Win/Lose Bar', 'Bar pertarungan yang bergerak sesuai dukungan penonton.'], ['giveaway', 'Giveaway Bot', 'Undi pemenang dari komentar penonton secara adil.'], ['voting', 'Voting', 'Biarkan penonton memilih lewat komentar atau gift.'], ['subathon', 'Subathon Timer', 'Timer yang bertambah setiap ada dukungan masuk.']];
+const STEP = [['link-2', 'Hubungkan akun', 'Catat username TikTok kamu di header, lalu mulai dari menu Connection.'], ['sliders-horizontal', 'Pilih fitur & effect', 'Buka Setup, Tools, atau Effect dan atur sesuai gaya live kamu.'], ['monitor-play', 'Tempel ke LIVE Studio', 'Salin link overlay, lalu pilih Add source > Link di TikTok LIVE Studio.']];
+function homePage() {
+  const u = store.get('rf_user', null), mulai = u ? "go('connection')" : "location.href='login.html'";
+  return `<section class="hero2"><div class="hl">
+      <span class="pill ha" style="--k:0"><i data-lucide="sparkles"></i>Tools Streaming Indonesia</span>
+      <h1 class="ha" style="--k:1">Bikin live TikTok kamu <span class="gt2">lebih hidup</span></h1>
+      <p class="lead ha" style="--k:2">Effect, overlay, game interaktif, dan alat bantu streaming dalam satu dashboard. Hubungkan akun, pilih fitur, lalu tempel link ke TikTok LIVE Studio.</p>
+      <div class="cts ha" style="--k:3"><button class="pri" onclick="${mulai}">${u ? 'Mulai Connection' : 'Mulai Sekarang'}<i data-lucide="arrow-right"></i></button><button class="sec2" onclick="go('effect')"><i data-lucide="play"></i>Coba Effect</button></div>
+      <ul class="trust ha" style="--k:4"><li><b>${EFEK.length}</b> effect siap pakai</li><li><b>${FLAT.length}</b> menu fitur</li><li>Langsung di browser</li></ul></div>
+    <div class="hr ha" style="--k:2"><div class="mock"><div class="mb"><i></i><i></i><i></i></div><div class="mbody"><div class="ln w1"></div><div class="ln w2"></div><div class="wl"><span></span></div><div class="ln w3"></div></div></div>
+      <div class="fcp f1"><i data-lucide="gift"></i>Gift masuk</div><div class="fcp f2"><i data-lucide="heart"></i>Like bertambah</div><div class="fcp f3"><i data-lucide="message-circle"></i>Komentar baru</div></div></section>
+    <section class="sx rvx"><p class="eb2">Fitur unggulan</p><h2>Semua yang kamu butuhkan untuk live</h2><p class="sub">Sebagian fitur masih dalam pengembangan dan ditandai “Segera hadir” di halamannya.</p>
+      <div class="g3">${FEAT.map(([id, t, d], i) => { const x = FLAT.find(y => y.id === id); return `<button class="fc2" style="--j:${i}" onclick="go('${id}')"><span class="ico"><i data-lucide="${x.ic}"></i></span><h3>${t}</h3><p>${d}</p><span class="mr">Buka <i data-lucide="arrow-right"></i></span></button>` }).join('')}</div></section>
+    <section class="sx rvx"><p class="eb2">Cara kerja</p><h2>Mulai dalam tiga langkah</h2>
+      <div class="g3 st3">${STEP.map(([ic, t, d], i) => `<div class="stp" style="--j:${i}"><span class="no">${i + 1}</span><i data-lucide="${ic}"></i><h3>${t}</h3><p>${d}</p></div>`).join('')}</div></section>
+    <footer class="ft"><div class="br"><i>R</i><b>RevanFinity</b></div><span>© ${new Date().getFullYear()} RevanFinity — <span>Tools Streaming Indonesia</span></span></footer>`;
+}
+const fiturPage = it => `<section class="top one"><div><button class="back" onclick="go('home')">← Home</button><p class="eb">${esc(it.g)}</p><h1>${esc(it.t)}</h1>
+  <p class="eb">Fitur ini sudah terdaftar di menu. Isi halamannya dibuat di tahap berikutnya.</p></div><span class="chip">Segera hadir</span></section>`;
+const _ef = effectPage; effectPage = () => `<div class="pset">${presetUI()}</div>` + _ef();
 function renderView() {
-  const it = FLAT.find(x => x.id === page);
-  if (page === 'profil') { $('#view').innerHTML = profilPage(); icons(); return }
-  if (page === 'effect') { $('#view').innerHTML = effectPage(); return }
-  $('#view').innerHTML = `<div class="pg"><div class="crumb">${esc(it.g)}</div><h2>${esc(it.t)}</h2></div>
-    <div class="card"><i data-lucide="${it.ic}"></i><h3>Halaman isian segera hadir</h3>
-    <p>Fitur “${esc(it.t)}” sudah terdaftar di menu. Isi halamannya akan dibuat di tahap berikutnya.</p></div>`;
-  icons(); $('#view').scrollTop = 0;
+  $('#view').innerHTML = page === 'home' ? homePage() : page === 'profil' ? profilPage() : page === 'effect' ? effectPage() : fiturPage(FLAT.find(x => x.id === page));
+  icons(); scrollTo(0, 0);
 }
 function go(id) {
   const it = FLAT.find(x => x.id === id); if (!it) return;
-  if (it.lock) { toast('🔒 ' + it.t + ' terkunci — butuh paket yang lebih tinggi'); return }
-  page = id; location.hash = id; openSb(false); markActive(); renderHd(); renderView();
+  if (it.lock) { toast('🔒 ' + T(it.t) + ' ' + T('terkunci — butuh paket yang lebih tinggi')); return }
+  page = id; location.hash = id; markActive(); renderView();
+}
+/* Connect: satu klik. Input username ada di fitur Connection (belum dibuat) */
+function setKonek(st) { konek = st; renderHd() }
+function toggleConnect() {
+  if (konek === 'wait') return;
+  if (konek === 'on') { if (WS) WS.close(); WS = null; setKonek('off'); return toast('Terputus') }
+  const a = TT.list[TT.aktif];
+  if (!a) return toast('Pilih atau tambah akun TikTok dulu di profil TikTok');
+  const srv = store.get('rf_ws', '');
+  setKonek('wait');
+  if (/^wss?:\/\//.test(srv)) {
+    try {
+      WS = new WebSocket(srv);
+      WS.onopen = () => { WS.send(JSON.stringify({ type: 'connect', username: a })); setKonek('on'); toast(T('Terhubung ke') + ' @' + a) };
+      WS.onclose = () => setKonek('off');
+      WS.onerror = () => { setKonek('off'); toast('Gagal terhubung ke server') };
+    } catch (e) { setKonek('off'); toast('Alamat server tidak valid') }
+  } else setTimeout(() => { setKonek('on'); toast(T('Terhubung ke') + ' @' + a + ' (' + T('mode lokal, server perantara belum diatur') + ')') }, 900);
 }
 (function boot() {
-  try { if (localStorage.getItem('rf_theme') === 'light') document.documentElement.classList.add('light') } catch (e) {}
-  const h = location.hash.slice(1);
-  const f = FLAT.find(x => x.id === h && !x.lock); if (f) page = f.id;
-  $('#ov').onclick = () => showSb(false);
-  initSb();
-  initFx();
-  renderSb(); renderHd(); renderView();
-  window.addEventListener('hashchange', () => { const x = location.hash.slice(1); if (x !== page) go(x) });
+  try { if (localStorage.getItem('rf_theme') === 'dark') document.documentElement.classList.add('dark') } catch (e) {}
+  const f = FLAT.find(x => x.id === location.hash.slice(1) && !x.lock); if (f) page = f.id;
+  renderHd(); renderView();
+  addEventListener('hashchange', () => { const x = location.hash.slice(1); if (x !== page) go(x) });
 })();

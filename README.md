@@ -87,3 +87,19 @@ Tanpa server, asisten memakai jawaban bawaan (`js/ai.js`). Untuk AI sungguhan: d
 ## Perubahan header
 
 Tombol salin tautan dan Timer Live dihapus. Ditambah akun TikTok (username dicatat manual di browser) dan bahasa ID/EN (`js/lang.js`).
+
+## Tampilan aplikasi (mobile app)
+
+Menu atas ala dropdown (Home, Setup, Tools, Overlays, Advanced, Effect), animasi pembuka, halaman Home ala landing page. Layar penuh kiri-kanan dengan animasi (js/fx.js: partikel, cahaya kursor, progress scroll, muncul saat digulir, riak klik). Tampilan profesional: tanpa panel kiri, semua fitur langsung terlihat di beranda per grup, navigasi atas, preset ada di halaman Effect. splash screen, beranda dengan kartu sambutan, statistik, akses cepat, grid semua fitur berwarna per grup, bottom navigation (Beranda, Fitur, Effect, Akun), dan sheet pencarian fitur. File baru: `css/app.css`, ``manifest.json`, `icon.svg`. Semua fitur lama tetap jalan (effect, preset, login, akun TikTok, bahasa, asisten AI).
+
+## Jadi file APK (Capacitor)
+
+Butuh Node.js dan Android Studio.
+
+```
+mkdir www && cp -r index.html login.html overlay.html css js manifest.json icon.svg www/
+npm init -y && npm i @capacitor/core @capacitor/cli @capacitor/android
+npx cap add android && npx cap sync && npx cap open android
+```
+
+Di Android Studio: Build > Build APK(s). Catatan: asisten AI (`api/chat`) dan link overlay butuh hosting https, jadi di dalam APK asisten memakai jawaban bawaan.
